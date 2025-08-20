@@ -1,14 +1,28 @@
+#import "@preview/prequery:0.1.0"
+
+// Strange file check magickery
 #import "@preview/based:0.2.0": base64
 #let context-function = (context { }).func()
 #let unique-string(path) = base64.encode(path)
 
-#let maybe-image(path, default: [Not found]) = context {
+#let maybe-image(path, default: [\u{1F5BC} Not found], ..args) = context {
   let path-label = label(unique-string(path))
   let first-time = query(context-function).len() == 0
   let used-path = query(path-label).len() > 0
-  if first-time or used-path [#image(path)#path-label] else { default }
+  if first-time or used-path [#image(path, ..args)#path-label] else { default }
 }
 
+// Don't load the images with #prequery.image() to prevent compiler errors
+// #prequery.fallback.update(true)
+#let thumb( url, default: [\u{1F5BC}], ..args,) = prequery.prequery(
+ (url: url, path: args.pos().at(0)),
+ <web-resource>,
+ maybe-image.with(default: default, ..args),
+ fallback: default,
+)
+
+
+/// Actual code
 
 #set text(size: 10pt)
 
@@ -22,7 +36,7 @@
     table.cell(inset: 0pt,
       link(
         "https://youtube.com/watch?v=" + datum.id,
-        maybe-image("./thumbs/"+datum.id+".png", default: image("default_thumb.png"))
+        thumb(datum.thumbnail, default: image("./default_thumb.png"), "./thumbs/"+datum.id+".jpg",)
       ),
     ),
     datum.title,
@@ -41,5 +55,5 @@
   row-gutter: 0pt,
   align: (center,left,left),
   table.header([Thumbnail], [Title], [Artist]),
-  ..for d in data.slice(0) { data_row(d) }
+  ..for d in data.slice(0, 21) { data_row(d) }
 )
