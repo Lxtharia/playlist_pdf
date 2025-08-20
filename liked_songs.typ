@@ -55,5 +55,5 @@
   row-gutter: 0pt,
   align: (center,left,left),
   table.header([Thumbnail], [Title], [Artist]),
-  ..for d in data.slice(0, 21) { data_row(d) }
+  ..for d in data.slice(0, ) { data_row(d) }
 )
