@@ -26,7 +26,17 @@
 
 #set text(size: 10pt)
 
-#let data = json("liked_songs_compact.json")
+#let all_data = json("liked_songs_compact.json")
+
+#let data = if "letter" in sys.inputs.keys() {
+  let begins_with_letter(datum) = {
+    let letter = sys.inputs.at("letter")
+    lower(datum.title).match(regex("((^"+letter+".*)|(- "+letter+".*))")) != none
+  }
+  all_data.filter(begins_with_letter)
+} else {
+  all_data
+}
 
 #set page(margin: (10pt), header-ascent: 0pt)
 
