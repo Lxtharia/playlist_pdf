@@ -25,20 +25,30 @@
 /// Actual code
 
 #set text(size: 10pt)
+#set page(margin: (10pt), header-ascent: 0pt)
 
 #let all_data = json("liked_songs_compact.json")
 
-#let data = if "letter" in sys.inputs.keys() {
-  let begins_with_letter(datum) = {
-    let letter = sys.inputs.at("letter")
-    lower(datum.title).match(regex("((^"+letter+".*)|(- "+letter+".*))")) != none
+#let filter_by_letter(data, letter) = {
+  let filtered = ()
+  let reg = regex("((^"+letter+".*)|(- "+letter+".*))")
+  for datum in data {
+    if lower(datum.title).match(reg) != none {
+      filtered.push(datum)
+    }
   }
-  all_data.filter(begins_with_letter)
-} else {
-  all_data
+  return filtered
 }
 
-#set page(margin: (10pt), header-ascent: 0pt)
+#let data = all_data
+#if "letter" in sys.inputs.keys() {
+  let letter = sys.inputs.at("letter")
+  data = filter_by_letter(all_data, letter)
+  align(center)[
+    #heading()[Songs I like that start with '#text(size: 1.2em, fill: blue, upper(letter))' (#data.len())]
+      #h(1em)
+  ]
+}
 
 #let data_row(datum) = {
   (
