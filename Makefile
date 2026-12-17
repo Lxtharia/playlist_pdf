@@ -14,8 +14,8 @@ liked_songs_compact.json: ./query_yt_playlist/output/liked_songs.json
 				}
 			  ]' > $@
 
-.PHONY: thumbs
-thumbs: liked_songs.typ
+.PHONY: _thumbs
+_thumbs: liked_songs.typ
 	# Scans the typst document and returns a list of all urls and their destinations thanks to the prequery package
 	# jq then transforms it to a curl command, one per line, zero delimited
 	# which is then executed by xargs
@@ -23,12 +23,12 @@ thumbs: liked_songs.typ
 		| jq -c --raw-output0 '.[] | "curl --skip-existing \"" + .url + "\" -o \"" + .path + "\""' \
 		| xargs -0 -i{} bash -c '{}'
 
-letter: liked_songs_compact.json
+letter: liked_songs_compact.json liked_songs.typ
 	typst compile --input letter=$(LETTER) liked_songs.typ letters/songs_with_letter_$(LETTER).pdf
 
 
 .ONESHELL:
-allletters: letters/
+allletters: liked_songs_compact.json liked_songs.typ
 	for c in a b c d e f g h i j k l m n o p q r s t u v w x y z ; do
 		LETTER=$$c make letter
 	done

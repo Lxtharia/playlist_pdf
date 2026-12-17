@@ -1,5 +1,13 @@
 #import "@preview/prequery:0.1.0"
 
+// ========== CONFIG ============
+
+#let all_data = json("liked_songs_compact.json")
+#let DEFAULT_THUMBNAIL = image("./default_thumb.png")
+#let THUMBNAIL_FOLDER = "./_thumbs"
+
+// ==============================
+
 // Strange file check magickery
 #import "@preview/based:0.2.0": base64
 #let context-function = (context { }).func()
@@ -26,8 +34,6 @@
 
 #set text(size: 10pt)
 #set page(margin: (10pt), header-ascent: 0pt)
-
-#let all_data = json("liked_songs_compact.json")
 
 #let filter_by_letter(data, letter) = {
   let filtered = ()
@@ -56,7 +62,7 @@
     table.cell(inset: 0pt,
       link(
         "https://youtube.com/watch?v=" + datum.id,
-        thumb(datum.thumbnail, default: image("./default_thumb.png"), "./thumbs/"+datum.id+".jpg",)
+        thumb(datum.thumbnail, default: DEFAULT_THUMBNAIL, THUMBNAIL_FOLDER + "/"+datum.id+".jpg",)
       ),
     ),
     datum.title,
