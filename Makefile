@@ -1,9 +1,20 @@
 
+COMPACT_FILE=./liked_songs_compact.json
+
 liked_songs.pdf: liked_songs.typ
 	typst compile $< $@
 
+letter: ${COMPACT_FILE} liked_songs.typ
+	typst compile --input letter=$(LETTER) liked_songs.typ letters/songs_with_letter_$(LETTER).pdf
+
 .ONESHELL:
-liked_songs_compact.json: ./query_yt_playlist/output/liked_songs.json
+allletters: ${COMPACT_FILE} liked_songs.typ
+	for c in a b c d e f g h i j k l m n o p q r s t u v w x y z ; do
+		LETTER=$$c make letter
+	done
+
+.ONESHELL:
+${COMPACT_FILE}: ./query_yt_playlist/output/liked_songs.json
 	# Picks specific fields to reduce the data a bit
 	cat $< | jq '[ .tracks[] | {
 					title,
@@ -14,6 +25,13 @@ liked_songs_compact.json: ./query_yt_playlist/output/liked_songs.json
 				}
 			  ]' > $@
 
+query_yt_playlist/output/liked_songs.json:
+	make fetch
+
+fetch:
+	cd query_yt_playlist && uv run main.py
+
+
 .PHONY: _thumbs
 _thumbs: liked_songs.typ
 	# Scans the typst document and returns a list of all urls and their destinations thanks to the prequery package
@@ -22,15 +40,5 @@ _thumbs: liked_songs.typ
 	typst query $< '<web-resource>' --field value --input prequery-fallback=true \
 		| jq -c --raw-output0 '.[] | "curl --skip-existing \"" + .url + "\" -o \"" + .path + "\""' \
 		| xargs -0 -i{} bash -c '{}'
-
-letter: liked_songs_compact.json liked_songs.typ
-	typst compile --input letter=$(LETTER) liked_songs.typ letters/songs_with_letter_$(LETTER).pdf
-
-
-.ONESHELL:
-allletters: liked_songs_compact.json liked_songs.typ
-	for c in a b c d e f g h i j k l m n o p q r s t u v w x y z ; do
-		LETTER=$$c make letter
-	done
 
 
